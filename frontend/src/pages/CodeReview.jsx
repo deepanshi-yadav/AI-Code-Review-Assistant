@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { supabase } from '../supabaseClient'
 
@@ -101,7 +100,7 @@ function CodeReview({ user, onBack }) {
 
       // Python Pylint Analysis
       if (language === 'Python') {
-        const response = await fetch('http://127.0.0.1:8000/analyze', {
+        const response = await fetch('https://python-code-analyzer-gvu8.onrender.com/analyze', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ code }),
@@ -120,7 +119,7 @@ function CodeReview({ user, onBack }) {
 
       // Java Checkstyle Analysis
       if (language === 'Java') {
-        const response = await fetch('http://127.0.0.1:8001/analyze', {
+        const response = await fetch('https://java-code-analyzer.onrender.com/analyze', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ code }),
@@ -139,7 +138,7 @@ function CodeReview({ user, onBack }) {
 
       // C and C++ Cppcheck Analysis
       if (language === 'C' || language === 'C++') {
-        const response = await fetch('http://127.0.0.1:8002/analyze', {
+        const response = await fetch('https://cpp-code-analyzer.onrender.com/analyze', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ code, language }),

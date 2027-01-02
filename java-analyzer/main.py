@@ -12,7 +12,7 @@ app = FastAPI(title="Java Code Analyzer")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?|https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -22,10 +22,8 @@ BASE_DIR = Path(__file__).resolve().parent
 CHECKSTYLE_JAR = BASE_DIR / "checkstyle-14.6.0-all.jar"
 CONFIG_FILE = BASE_DIR / "checkstyle.xml"
 
-JAVA_PATH = (
-    r"C:\Program Files\Eclipse Adoptium"
-    r"\jdk-21.0.13.10002-hotspot\bin\java.exe"
-)
+# Render Docker image provides Java in PATH
+JAVA_PATH = os.getenv("JAVA_PATH", "java")
 
 
 class CodeRequest(BaseModel):

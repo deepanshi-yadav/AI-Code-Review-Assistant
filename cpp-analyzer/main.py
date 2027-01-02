@@ -7,18 +7,19 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 import os
+import shutil
 
 app = FastAPI(title="C and C++ Code Analyzer")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?|https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-CPPCHECK_PATH = Path(r"C:\Program Files\Cppcheck\cppcheck.exe")
+CPPCHECK_PATH = os.getenv("CPPCHECK_PATH", "cppcheck")
 
 
 class CodeRequest(BaseModel):
@@ -54,7 +55,9 @@ def analyze_code(request: CodeRequest):
             "error": "Code size must be less than 1 MB."
         }
 
-    if not CPPCHECK_PATH.exists():
+    cppcheck_executable = shutil.which(CPPCHECK_PATH)
+
+    if not cppcheck_executable:
         return {
             "success": False,
             "error": "Cppcheck executable not found."
@@ -74,7 +77,7 @@ def analyze_code(request: CodeRequest):
             temp_path = temp_file.name
 
         command = [
-            str(CPPCHECK_PATH),
+            cppcheck_executable,
             "--enable=all",
             "--xml",
             "--xml-version=2",
@@ -92,9 +95,7 @@ def analyze_code(request: CodeRequest):
             timeout=30
         )
 
-        xml_output = result.stderr
-
-        root = ET.fromstring(xml_output)
+        root = ET.fromstring(result.stderr)
         issues = []
 
         for error in root.findall(".//error"):
